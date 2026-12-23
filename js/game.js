@@ -206,7 +206,7 @@ OceanBase.Game = {
     OceanBase.Collision.reset();
 
     // Prepared placeholders for level hazards & base dock
-    this.mines = [];
+    this.mines = (levelConfig.mines || []).map((m) => ({ ...m, exploded: false }));
     this.gates = (levelConfig.gates || []).map((g) => ({ ...g }));
     OceanBase.Base.reset(levelConfig);
     this.dock = OceanBase.Base.rect;
@@ -279,6 +279,14 @@ OceanBase.Game = {
       }
     }
 
+    // Update weaving sea mines
+    for (const m of this.mines) {
+      if (m.exploded) continue;
+      m.phase += dt * 2.2;
+      m.x = m.baseX + Math.sin(m.phase * 0.9) * (m.amp * 0.5);
+      m.y = m.baseY + Math.cos(m.phase) * m.amp;
+    }
+
     OceanBase.Player.update(dt, this.input, bounds);
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
@@ -343,6 +351,33 @@ OceanBase.Game = {
       for (let sy = g.y + 18; sy < g.y + g.height - 14; sy += 28) {
         ctx.fillRect(g.x + 5, sy, g.width - 10, 8);
       }
+      ctx.restore();
+    }
+    // Weaving sea mines
+    for (const m of this.mines) {
+      if (m.exploded) continue;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + this.elapsedTime * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 10);
+        ctx.lineTo(Math.cos(a) * 22, Math.sin(a) * 22);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
     OceanBase.Resources.render(ctx);

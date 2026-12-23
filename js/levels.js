@@ -46,15 +46,26 @@ OceanBase.Levels = {
       id: 3,
       code: "03",
       name: "Deep Ocean Challenge",
-      difficulty: "Hard",
-      description: "Endure heavy oxygen drain while avoiding spinning hazards and stalkers.",
-      objectiveText: "Collect 12 Crystals & Dock",
+      difficulty: "Advanced",
+      timeLimit: 85,
+      description: "Weave past sea mines, erratic gates, and faster stalkers for 85 seconds.",
+      objectiveText: "Survive 85s • Dodge Sea Mines",
       backgroundTop: "#0a2f47",
       backgroundBottom: "#041522",
       resourceGoal: 12,
       enemyCount: 6,
       oxygenDrain: 3.6,
-      oxygenCapsules: 5,
+      oxygenCapsules: 4,
+      gates: [
+        { x: 430, y: 120, width: 26, height: 190, vy: 165, minY: 60, maxY: 450 },
+        { x: 700, y: 310, width: 26, height: 210, vy: -185, minY: 60, maxY: 430 },
+        { x: 930, y: 100, width: 26, height: 170, vy: 195, minY: 60, maxY: 470 }
+      ],
+      mines: [
+        { x: 320, y: 260, baseX: 320, baseY: 260, radius: 18, damage: 25, phase: 0.2, amp: 55 },
+        { x: 560, y: 420, baseX: 560, baseY: 420, radius: 18, damage: 25, phase: 1.5, amp: 65 },
+        { x: 810, y: 220, baseX: 810, baseY: 220, radius: 18, damage: 25, phase: 2.8, amp: 60 }
+      ],
       spawnPlayer: { x: 160, y: 360 }
     },
     {
