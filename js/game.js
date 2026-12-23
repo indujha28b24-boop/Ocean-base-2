@@ -159,9 +159,13 @@ OceanBase.Game = {
       }
     } else if (code === "Space") {
       if (this.state === OceanBase.STATES.PLAYING) {
-        OceanBase.Player.triggerShockPulse();
+        if (OceanBase.Player.triggerShockPulse() && OceanBase.Audio) {
+          OceanBase.Audio.playPulse();
+        }
         this.syncHUD();
       }
+    } else if (code === "KeyM") {
+      if (OceanBase.Audio) OceanBase.Audio.toggleMute();
     }
   },
 
@@ -179,6 +183,7 @@ OceanBase.Game = {
       OceanBase.UI.showHUD();
       OceanBase.UI.showOverlay("Paused • Press P or Esc to Resume", true);
     } else if (newState === S.WON) {
+      if (OceanBase.Audio) OceanBase.Audio.playVictory();
       const lvl = OceanBase.Levels.getByIndex(this.currentLevelIndex);
       const cleared = Math.max(0, (lvl.enemyCount || 0) - OceanBase.Enemies.list.length);
       const hasNext = this.currentLevelIndex + 1 < OceanBase.Levels.getTotal();
@@ -190,6 +195,7 @@ OceanBase.Game = {
         hasNext
       );
     } else if (newState === S.LOST) {
+      if (OceanBase.Audio) OceanBase.Audio.playDefeat();
       const reason = this.failReason || "Mission Failed";
       OceanBase.UI.showHUD();
       OceanBase.UI.showOverlay(`${reason} • Final Score: ${this.score}`, true, false, false);
