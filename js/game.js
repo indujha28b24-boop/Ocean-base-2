@@ -40,7 +40,7 @@ OceanBase.Game = {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.resizeCanvas();
-    this.initBubbles();
+    OceanBase.Environment.init(this.width, this.height);
 
     this.bindInput();
     window.addEventListener("resize", () => this.resizeCanvas());
@@ -220,8 +220,8 @@ OceanBase.Game = {
   },
 
   update(dt) {
-    // Keep ambient bubbles gently moving in every state
-    this.updateBubbles(dt);
+    // Keep underwater environment animated in every state
+    OceanBase.Environment.update(dt);
 
     if (this.state !== OceanBase.STATES.PLAYING) {
       return;
@@ -253,29 +253,15 @@ OceanBase.Game = {
     const ctx = this.ctx;
     const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
 
-    // 1. Ocean gradient background
-    const grad = ctx.createLinearGradient(0, 0, 0, this.height);
-    grad.addColorStop(0, levelConfig.backgroundTop);
-    grad.addColorStop(1, levelConfig.backgroundBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, this.width, this.height);
+    // 1. Layered underwater environment
+    OceanBase.Environment.render(ctx, levelConfig);
 
-    // 2. Subtle ambient bubbles
-    ctx.save();
-    ctx.fillStyle = "rgba(186, 230, 253, 0.16)";
-    for (const b of this.bubbles) {
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // 3. Render game modules
+    // 2. Render game modules
     OceanBase.Resources.render(ctx);
     OceanBase.Enemies.render(ctx);
     OceanBase.Player.render(ctx);
 
-    // 4. Engine status watermark (level + state)
+    // 3. Engine status watermark (level + state)
     ctx.save();
     ctx.fillStyle = "rgba(230, 246, 255, 0.45)";
     ctx.font = "15px Segoe UI, sans-serif";
