@@ -21,6 +21,7 @@ OceanBase.Game = {
   currentLevelIndex: 0,
   score: 0,
   elapsedTime: 0,
+  failReason: "",
   lastTime: 0,
   rafId: null,
   bubbles: [],
@@ -178,11 +179,20 @@ OceanBase.Game = {
       OceanBase.UI.showHUD();
       OceanBase.UI.showOverlay("Paused • Press P or Esc to Resume", true);
     } else if (newState === S.WON) {
+      const lvl = OceanBase.Levels.getByIndex(this.currentLevelIndex);
+      const cleared = Math.max(0, (lvl.enemyCount || 0) - OceanBase.Enemies.list.length);
+      const hasNext = this.currentLevelIndex + 1 < OceanBase.Levels.getTotal();
       OceanBase.UI.showHUD();
-      OceanBase.UI.showOverlay(`Mission Complete! Final Score: ${this.score}`, true);
+      OceanBase.UI.showOverlay(
+        `Level ${lvl.code} Completed! Score: ${this.score} • Crystals: ${OceanBase.Resources.collected}/${lvl.resourceGoal} • Threats Cleared: ${cleared}`,
+        true,
+        false,
+        hasNext
+      );
     } else if (newState === S.LOST) {
+      const reason = this.failReason || "Mission Failed";
       OceanBase.UI.showHUD();
-      OceanBase.UI.showOverlay("Hull Breached • Press Restart", true);
+      OceanBase.UI.showOverlay(`${reason} • Final Score: ${this.score}`, true, false, false);
     }
   },
 
@@ -224,11 +234,8 @@ OceanBase.Game = {
   nextLevel() {
     if (this.currentLevelIndex + 1 < OceanBase.Levels.getTotal()) {
       OceanBase.Levels.unlock(this.currentLevelIndex + 2);
-      this.loadLevel(this.currentLevelIndex + 1);
-      this.setState(OceanBase.STATES.PLAYING);
-    } else {
-      this.setState(OceanBase.STATES.WON);
     }
+    this.setState(OceanBase.STATES.WON);
   },
 
   syncHUD() {
@@ -305,12 +312,14 @@ OceanBase.Game = {
     const drain = levelConfig.oxygenDrain || 2.2;
     OceanBase.Player.oxygen = Math.max(0, OceanBase.Player.oxygen - drain * dt);
     if (OceanBase.Player.oxygen <= 0) {
+      this.failReason = "Oxygen Depleted";
       this.setState(OceanBase.STATES.LOST);
     }
 
     // Check survival / boss time limit
     if (levelConfig.timeLimit && this.elapsedTime >= levelConfig.timeLimit) {
       if (levelConfig.hasBoss) {
+        this.failReason = "Time Expired";
         this.setState(OceanBase.STATES.LOST);
       } else {
         this.elapsedTime = 0;

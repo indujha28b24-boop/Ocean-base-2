@@ -103,6 +103,7 @@ OceanBase.Collision = {
     this.triggerShake(7, 0.22);
 
     if (player.health <= 0) {
+      game.failReason = "Hull Breached";
       game.setState(OceanBase.STATES.LOST);
     }
     return true;
