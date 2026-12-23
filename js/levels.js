@@ -11,6 +11,8 @@ OceanBase.Levels = {
       backgroundBottom: "#06253b",
       resourceGoal: 5,
       enemyCount: 2,
+      oxygenDrain: 2.2,
+      oxygenCapsules: 3,
       spawnPlayer: { x: 160, y: 360 }
     },
     {
@@ -20,6 +22,8 @@ OceanBase.Levels = {
       backgroundBottom: "#051d2e",
       resourceGoal: 8,
       enemyCount: 4,
+      oxygenDrain: 2.9,
+      oxygenCapsules: 4,
       spawnPlayer: { x: 160, y: 360 }
     },
     {
@@ -29,6 +33,8 @@ OceanBase.Levels = {
       backgroundBottom: "#041522",
       resourceGoal: 12,
       enemyCount: 6,
+      oxygenDrain: 3.6,
+      oxygenCapsules: 5,
       spawnPlayer: { x: 160, y: 360 }
     },
     {
@@ -38,6 +44,8 @@ OceanBase.Levels = {
       backgroundBottom: "#020b14",
       resourceGoal: 16,
       enemyCount: 8,
+      oxygenDrain: 4.3,
+      oxygenCapsules: 6,
       spawnPlayer: { x: 160, y: 360 }
     }
   ],

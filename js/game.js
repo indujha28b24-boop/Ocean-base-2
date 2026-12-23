@@ -241,6 +241,14 @@ OceanBase.Game = {
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
     OceanBase.Collision.checkAll(this, dt);
 
+    // Gradual oxygen consumption balanced per level
+    const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
+    const drain = levelConfig.oxygenDrain || 2.2;
+    OceanBase.Player.oxygen = Math.max(0, OceanBase.Player.oxygen - drain * dt);
+    if (OceanBase.Player.oxygen <= 0) {
+      this.setState(OceanBase.STATES.LOST);
+    }
+
     this.syncHUD();
   },
 
@@ -275,7 +283,24 @@ OceanBase.Game = {
 
     ctx.restore();
 
-    // 3. Engine status watermark (level + state)
+    // 3. Low oxygen warning banner
+    if (this.state === OceanBase.STATES.PLAYING && OceanBase.Player.oxygen <= 25) {
+      const pulse = 0.55 + 0.45 * Math.sin(this.elapsedTime * 8);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = "rgba(225, 29, 72, 0.85)";
+      ctx.beginPath();
+      ctx.roundRect(this.width / 2 - 115, 48, 230, 30, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 14px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⚠ LOW OXYGEN WARNING", this.width / 2, 63);
+      ctx.restore();
+    }
+
+    // 4. Engine status watermark (level + state)
     ctx.save();
     ctx.fillStyle = "rgba(230, 246, 255, 0.45)";
     ctx.font = "15px Segoe UI, sans-serif";

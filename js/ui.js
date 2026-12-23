@@ -51,9 +51,11 @@ OceanBase.UI = {
   },
 
   updateHUD({ levelNumber, totalLevels, health, oxygen, resources, resourceGoal, score }) {
+    const o2Pct = Math.max(0, Math.ceil(oxygen));
     this.elements.level.textContent = `LVL ${levelNumber}/${totalLevels}`;
     this.elements.health.textContent = `HP: ${Math.ceil(health)}`;
-    this.elements.oxygen.textContent = `O2: ${Math.ceil(oxygen)}`;
+    this.elements.oxygen.textContent = `O2: ${o2Pct}%`;
+    this.elements.oxygen.style.color = o2Pct <= 25 ? "#fb7185" : "";
     this.elements.resources.textContent = `RES: ${resources}/${resourceGoal}`;
     this.elements.score.textContent = `SCORE: ${score}`;
   }

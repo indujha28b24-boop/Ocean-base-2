@@ -4,6 +4,7 @@ window.OceanBase = window.OceanBase || {};
 
 OceanBase.Resources = {
   items: [],
+  capsules: [],
   collected: 0,
   time: 0,
   audioCtx: null,
@@ -11,6 +12,7 @@ OceanBase.Resources = {
 
   reset(levelConfig) {
     this.items = [];
+    this.capsules = [];
     this.collected = 0;
     this.time = 0;
 
@@ -53,6 +55,26 @@ OceanBase.Resources = {
         phase: Math.random() * Math.PI * 2,
         collected: false,
         collectHandled: false,
+        collectAnim: 0
+      });
+    }
+
+    // Spawn O2 Capsules balanced per level
+    const capCount = (levelConfig && levelConfig.oxygenCapsules) || 3;
+    for (let i = 0; i < capCount; i++) {
+      const slot = (i + 0.5) / capCount;
+      const cx = Math.max(minX, Math.min(maxX, minX + slot * (maxX - minX) + (Math.random() - 0.5) * 110));
+      const cy = minY + Math.random() * (maxY - minY);
+      this.capsules.push({
+        id: i,
+        baseX: cx,
+        baseY: cy,
+        x: cx,
+        y: cy,
+        radius: 16,
+        oxygenRestore: 35,
+        phase: Math.random() * Math.PI * 2,
+        collected: false,
         collectAnim: 0
       });
     }
@@ -102,6 +124,28 @@ OceanBase.Resources = {
 
       // Gentle floating bob
       item.y = item.baseY + Math.sin(this.time * 2.6 + item.phase) * 7;
+    }
+
+    // Update & collect O2 Capsules
+    const pBox = player && player.getHitbox ? player.getHitbox() : null;
+    for (const cap of this.capsules) {
+      if (cap.collected) {
+        cap.collectAnim = Math.min(1, cap.collectAnim + dt * 4.5);
+        continue;
+      }
+
+      cap.y = cap.baseY + Math.sin(this.time * 2.1 + cap.phase) * 6;
+
+      if (
+        pBox &&
+        OceanBase.Collision &&
+        OceanBase.Collision.circleCircle(pBox.cx, pBox.cy, pBox.radius, cap.x, cap.y, cap.radius)
+      ) {
+        cap.collected = true;
+        player.oxygen = Math.min(player.maxOxygen, player.oxygen + cap.oxygenRestore);
+        this.playCollectSound();
+        OceanBase.Collision.spawnEffect(cap.x, cap.y, "#34d399", 10, 30);
+      }
     }
   },
 
@@ -156,6 +200,49 @@ OceanBase.Resources = {
       ctx.lineTo(-5, -2);
       ctx.closePath();
       ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Render O2 Capsules
+    for (const cap of this.capsules) {
+      if (cap.collected && cap.collectAnim >= 1) continue;
+
+      const scale = cap.collected ? 1 + cap.collectAnim * 0.7 : 1;
+      const alpha = cap.collected ? 1 - cap.collectAnim : 1;
+      const pulse = 0.7 + 0.3 * Math.sin(this.time * 3.5 + cap.phase);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cap.x, cap.y);
+      ctx.scale(scale, scale);
+
+      // Soft emerald/blue aura
+      const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, 25);
+      aura.addColorStop(0, `rgba(52, 211, 153, ${0.5 * pulse})`);
+      aura.addColorStop(1, "rgba(52, 211, 153, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Capsule body
+      ctx.fillStyle = "#ecfdf5";
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-10, -16, 20, 32, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Blue band & O2 label
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(-9, -6, 18, 12);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("O2", 0, 0.5);
 
       ctx.restore();
     }
