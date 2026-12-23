@@ -1,21 +1,163 @@
-/* G0096 – Ocean Base | Resources Module (Placeholder) */
+/* G0096 – Ocean Base | Energy Crystals Module (Phase 06) */
 
 window.OceanBase = window.OceanBase || {};
 
 OceanBase.Resources = {
   items: [],
   collected: 0,
+  time: 0,
+  audioCtx: null,
+  onCollectSound: null, // Optional external sound hook
 
-  reset(_levelConfig) {
+  reset(levelConfig) {
     this.items = [];
     this.collected = 0;
+    this.time = 0;
+
+    const count = (levelConfig && levelConfig.resourceGoal) || 5;
+    const width = 1280;
+    const height = 720;
+    const spawn = (levelConfig && levelConfig.spawnPlayer) || { x: 160, y: 360 };
+    const minX = 220;
+    const maxX = width - 210;
+    const minY = 95;
+    const maxY = height - 125;
+
+    for (let i = 0; i < count; i++) {
+      let x = minX;
+      let y = minY;
+      let attempts = 0;
+
+      // Distribute crystals cleanly across the arena without overlapping each other or spawn
+      do {
+        const slot = (i + 0.5) / count;
+        x = minX + slot * (maxX - minX) + (Math.random() - 0.5) * 90;
+        x = Math.max(minX, Math.min(maxX, x));
+        y = minY + Math.random() * (maxY - minY);
+        attempts++;
+      } while (
+        attempts < 12 &&
+        (Math.hypot(x - spawn.x, y - spawn.y) < 120 ||
+          this.items.some((it) => Math.hypot(it.x - x, it.y - y) < 64))
+      );
+
+      this.items.push({
+        id: i,
+        baseX: x,
+        baseY: y,
+        x,
+        y,
+        radius: 15,
+        value: 100,
+        energyRestore: 12,
+        phase: Math.random() * Math.PI * 2,
+        collected: false,
+        collectHandled: false,
+        collectAnim: 0
+      });
+    }
   },
 
-  update(_dt, _player) {
-    // Resource spawning and collection mechanics will be implemented in later phases.
+  playCollectSound() {
+    if (typeof this.onCollectSound === "function") {
+      this.onCollectSound();
+      return;
+    }
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!this.audioCtx) this.audioCtx = new AudioCtx();
+      const ctx = this.audioCtx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1120, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.19);
+    } catch (_err) {
+      // Ignore audio errors if blocked by browser autoplay policy
+    }
   },
 
-  render(_ctx) {
-    // Resource rendering will be implemented in later phases.
+  update(dt, player) {
+    this.time += dt;
+
+    for (const item of this.items) {
+      if (item.collected) {
+        if (!item.collectHandled) {
+          item.collectHandled = true;
+          this.playCollectSound();
+          if (player) {
+            player.oxygen = Math.min(player.maxOxygen, player.oxygen + item.energyRestore);
+          }
+        }
+        item.collectAnim = Math.min(1, item.collectAnim + dt * 4.5);
+        continue;
+      }
+
+      // Gentle floating bob
+      item.y = item.baseY + Math.sin(this.time * 2.6 + item.phase) * 7;
+    }
+  },
+
+  render(ctx) {
+    for (const item of this.items) {
+      if (item.collected && item.collectAnim >= 1) continue;
+
+      const scale = item.collected ? 1 + item.collectAnim * 0.8 : 1;
+      const alpha = item.collected ? 1 - item.collectAnim : 1;
+      const pulse = 0.75 + 0.25 * Math.sin(this.time * 4 + item.phase);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(item.x, item.y);
+      ctx.scale(scale, scale);
+
+      // Soft outer glow
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+      glow.addColorStop(0, `rgba(103, 232, 249, ${0.55 * pulse})`);
+      glow.addColorStop(1, "rgba(103, 232, 249, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main diamond crystal sprite
+      const bodyGrad = ctx.createLinearGradient(-10, -16, 10, 16);
+      bodyGrad.addColorStop(0, "#cffafe");
+      bodyGrad.addColorStop(0.45, "#22d3ee");
+      bodyGrad.addColorStop(1, "#0284c7");
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.lineTo(11, -3);
+      ctx.lineTo(7, 13);
+      ctx.lineTo(0, 17);
+      ctx.lineTo(-7, 13);
+      ctx.lineTo(-11, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner facet highlight
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(5, -2);
+      ctx.lineTo(0, 6);
+      ctx.lineTo(-5, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
   }
 };
