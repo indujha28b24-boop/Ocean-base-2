@@ -264,6 +264,10 @@ button:active {
   color: var(--text-muted);
 }
 
+.ability-slot.active .ability-state {
+  color: #34d399;
+}
+
 @media (max-width: 960px) {
   .hud {
     font-size: 11px;
