@@ -11,7 +11,11 @@ OceanBase.UI = {
       level: document.getElementById("hud-level"),
       health: document.getElementById("hud-health"),
       oxygen: document.getElementById("hud-oxygen"),
+      topEnergy: document.getElementById("hud-top-energy"),
+      objective: document.getElementById("hud-objective"),
+      threats: document.getElementById("hud-threats"),
       resources: document.getElementById("hud-resources"),
+      time: document.getElementById("hud-time"),
       score: document.getElementById("hud-score"),
       overlay: document.getElementById("overlay"),
       subtitle: document.getElementById("overlay-subtitle"),
@@ -22,9 +26,10 @@ OceanBase.UI = {
       scrubberState: document.getElementById("scrubber-state"),
       shieldSlot: document.getElementById("ability-shield"),
       shieldState: document.getElementById("shield-state"),
+      repairSlot: document.getElementById("ability-repair"),
+      repairState: document.getElementById("repair-state"),
       pulseSlot: document.getElementById("ability-pulse"),
-      pulseState: document.getElementById("pulse-state"),
-      energy: document.getElementById("hud-energy")
+      pulseState: document.getElementById("pulse-state")
     };
   },
 
@@ -66,25 +71,54 @@ OceanBase.UI = {
     this.elements.overlay.classList.add("hidden");
   },
 
-  updateHUD({ levelNumber, totalLevels, health, oxygen, resources, resourceGoal, score, ore = 0, cargo = 0, cargoCapacity = 10 }) {
+  updateHUD({
+    levelNumber,
+    totalLevels,
+    health,
+    oxygen,
+    resources,
+    resourceGoal,
+    score,
+    ore = 0,
+    cargo = 0,
+    cargoCapacity = 10,
+    elapsedTime = 0,
+    threatsRemaining = 0
+  }) {
     const hullPct = Math.max(0, Math.ceil(health));
     const o2Pct = Math.max(0, Math.ceil(oxygen));
+    const p = OceanBase.Player;
+    const enPct = p ? Math.max(0, Math.ceil(p.energy)) : 100;
+
+    const mins = String(Math.floor(elapsedTime / 60)).padStart(2, "0");
+    const secs = String(Math.floor(elapsedTime % 60)).padStart(2, "0");
+
     this.elements.level.textContent = `LVL ${levelNumber}/${totalLevels}`;
     this.elements.health.textContent = `HULL: ${hullPct}%`;
     this.elements.health.style.color = hullPct <= 30 ? "#fb7185" : "";
     this.elements.oxygen.textContent = `O2: ${o2Pct}%`;
     this.elements.oxygen.style.color = o2Pct <= 25 ? "#fb7185" : "";
-    this.elements.resources.textContent = `RES: ${resources}/${resourceGoal} | ORE: ${ore} | CARGO: ${cargo}/${cargoCapacity}`;
+    if (this.elements.topEnergy) this.elements.topEnergy.textContent = `EN: ${enPct}%`;
+    if (this.elements.objective) {
+      this.elements.objective.textContent =
+        resources >= resourceGoal
+          ? "OBJ: Dock at Base!"
+          : `OBJ: Crystals ${resources}/${resourceGoal}`;
+    }
+    if (this.elements.threats) this.elements.threats.textContent = `THREATS: ${threatsRemaining}`;
+    this.elements.resources.textContent = `ORE: ${ore} | CARGO: ${cargo}/${cargoCapacity}`;
+    if (this.elements.time) this.elements.time.textContent = `${mins}:${secs}`;
     this.elements.score.textContent = `SCORE: ${score}`;
 
-    if (this.elements.scrubberSlot && this.elements.scrubberState && OceanBase.Player) {
-      const p = OceanBase.Player;
-      this.elements.scrubberSlot.classList.toggle("active", p.scrubberOn);
-      this.elements.scrubberState.textContent = p.scrubberOn
-        ? "ON"
-        : p.scrubberCooldown > 0
-          ? "WAIT"
-          : "OFF";
+    if (p) {
+      if (this.elements.scrubberSlot && this.elements.scrubberState) {
+        this.elements.scrubberSlot.classList.toggle("active", p.scrubberOn);
+        this.elements.scrubberState.textContent = p.scrubberOn
+          ? "ON"
+          : p.scrubberCooldown > 0
+            ? "WAIT"
+            : "OFF";
+      }
       if (this.elements.shieldSlot && this.elements.shieldState) {
         this.elements.shieldSlot.classList.toggle("active", p.shieldOn);
         this.elements.shieldState.textContent = p.shieldOn
@@ -93,13 +127,15 @@ OceanBase.UI = {
             ? "WAIT"
             : "OFF";
       }
+      if (this.elements.repairSlot && this.elements.repairState) {
+        const canRepair = p.canRepairHull && p.canRepairHull();
+        this.elements.repairSlot.classList.toggle("active", !!canRepair);
+        this.elements.repairState.textContent = canRepair ? "RDY" : "2 ORE";
+      }
       if (this.elements.pulseSlot && this.elements.pulseState) {
         const ready = p.pulseCooldown <= 0 && p.energy >= 12;
         this.elements.pulseSlot.classList.toggle("active", ready);
         this.elements.pulseState.textContent = p.pulseCooldown > 0 ? "WAIT" : ready ? "RDY" : "LOW";
-      }
-      if (this.elements.energy) {
-        this.elements.energy.textContent = `${Math.ceil(p.energy)}%`;
       }
     }
   }

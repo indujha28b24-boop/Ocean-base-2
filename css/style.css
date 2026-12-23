@@ -66,9 +66,15 @@ body {
 }
 
 .hud-left,
+.hud-center,
 .hud-right {
   display: flex;
-  gap: 18px;
+  gap: 14px;
+  align-items: center;
+}
+
+.hud-center {
+  color: #7dd3fc;
 }
 
 /* Overlay */

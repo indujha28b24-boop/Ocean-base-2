@@ -14,11 +14,17 @@
     <div id="hud" class="hud hidden" aria-hidden="true">
       <div class="hud-left">
         <span id="hud-level">LVL 1/4</span>
-        <span id="hud-health">HP: 100</span>
-        <span id="hud-oxygen">O2: 100</span>
+        <span id="hud-health">HULL: 100%</span>
+        <span id="hud-oxygen">O2: 100%</span>
+        <span id="hud-top-energy">EN: 100%</span>
+      </div>
+      <div class="hud-center">
+        <span id="hud-objective">OBJ: Collect 0/5 Crystals</span>
+        <span id="hud-threats">THREATS: 0</span>
       </div>
       <div class="hud-right">
-        <span id="hud-resources">RES: 0</span>
+        <span id="hud-resources">ORE: 0 | CARGO: 0/10</span>
+        <span id="hud-time">00:00</span>
         <span id="hud-score">SCORE: 0</span>
       </div>
     </div>
@@ -32,18 +38,18 @@
       </div>
       <div id="ability-shield" class="ability-slot">
         <span class="ability-key">2</span>
-        <span class="ability-name">SHIELD</span>
+        <span class="ability-name">REPULSOR SHIELD</span>
         <span id="shield-state" class="ability-state">OFF</span>
+      </div>
+      <div id="ability-repair" class="ability-slot">
+        <span class="ability-key">3</span>
+        <span class="ability-name">REPAIR HULL</span>
+        <span id="repair-state" class="ability-state">2 ORE</span>
       </div>
       <div id="ability-pulse" class="ability-slot">
         <span class="ability-key">SPACE</span>
-        <span class="ability-name">PULSE</span>
+        <span class="ability-name">SHOCK PULSE</span>
         <span id="pulse-state" class="ability-state">RDY</span>
-      </div>
-      <div class="ability-slot">
-        <span class="ability-key">E</span>
-        <span class="ability-name">ENERGY</span>
-        <span id="hud-energy" class="ability-state">100%</span>
       </div>
     </div>
 

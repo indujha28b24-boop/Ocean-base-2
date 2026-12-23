@@ -139,7 +139,7 @@ OceanBase.Game = {
       ) {
         this.startGame();
       }
-    } else if (code === "KeyH" || code === "KeyE") {
+    } else if (code === "KeyH" || code === "KeyE" || code === "Digit3") {
       if (this.state === OceanBase.STATES.PLAYING) {
         OceanBase.Player.repairHull();
         this.syncHUD();
@@ -231,7 +231,9 @@ OceanBase.Game = {
       score: this.score,
       ore: OceanBase.Player.ore,
       cargo: OceanBase.Player.cargo,
-      cargoCapacity: OceanBase.Player.cargoCapacity
+      cargoCapacity: OceanBase.Player.cargoCapacity,
+      elapsedTime: this.elapsedTime,
+      threatsRemaining: OceanBase.Enemies.list.length
     });
   },
 
