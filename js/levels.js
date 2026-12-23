@@ -72,15 +72,24 @@ OceanBase.Levels = {
       id: 4,
       code: "04",
       name: "Abyss Final Challenge",
-      difficulty: "Extreme",
-      description: "Master every ability to harvest the deepest sector and return to base.",
-      objectiveText: "Collect 16 Crystals & Dock",
+      difficulty: "Expert",
+      timeLimit: 110,
+      hasBoss: true,
+      description: "Confront the Abyssal Leviathan (5 HP). Use Shield and Shock Pulse to survive.",
+      objectiveText: "Defeat Abyssal Leviathan (5 HP)",
       backgroundTop: "#071f33",
       backgroundBottom: "#020b14",
-      resourceGoal: 16,
-      enemyCount: 8,
-      oxygenDrain: 4.3,
-      oxygenCapsules: 6,
+      resourceGoal: 12,
+      enemyCount: 3,
+      oxygenDrain: 3.4,
+      oxygenCapsules: 4,
+      gates: [
+        { x: 520, y: 120, width: 26, height: 180, vy: 155, minY: 60, maxY: 460 }
+      ],
+      mines: [
+        { x: 350, y: 240, baseX: 350, baseY: 240, radius: 18, damage: 25, phase: 0.4, amp: 50 },
+        { x: 760, y: 460, baseX: 760, baseY: 460, radius: 18, damage: 25, phase: 2.1, amp: 55 }
+      ],
       spawnPlayer: { x: 160, y: 360 }
     }
   ],

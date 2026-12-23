@@ -301,10 +301,14 @@ OceanBase.Game = {
       this.setState(OceanBase.STATES.LOST);
     }
 
-    // Check survival time limit (e.g., Level 2: 75 seconds)
+    // Check survival / boss time limit
     if (levelConfig.timeLimit && this.elapsedTime >= levelConfig.timeLimit) {
-      this.elapsedTime = 0;
-      this.nextLevel();
+      if (levelConfig.hasBoss) {
+        this.setState(OceanBase.STATES.LOST);
+      } else {
+        this.elapsedTime = 0;
+        this.nextLevel();
+      }
     }
 
     this.syncHUD();
@@ -387,7 +391,38 @@ OceanBase.Game = {
 
     ctx.restore();
 
-    // 3. Low oxygen warning banner
+    // 3. Boss health bar (Level 4)
+    const boss = OceanBase.Enemies.list.find((e) => e.type === "boss");
+    if (this.state === OceanBase.STATES.PLAYING && boss) {
+      const bw = 340;
+      const bh = 16;
+      const bx = this.width / 2 - bw / 2;
+      const by = 48;
+      const pct = Math.max(0, boss.hp / (boss.maxHp || 5));
+
+      ctx.save();
+      ctx.fillStyle = "rgba(4, 19, 34, 0.85)";
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx - 4, by - 4, bw + 8, bh + 8, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw * pct, bh, 5);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`ABYSSAL LEVIATHAN — ${boss.hp}/${boss.maxHp} HP`, this.width / 2, by + bh / 2);
+      ctx.restore();
+    }
+
+    // 4. Low oxygen warning banner
     if (this.state === OceanBase.STATES.PLAYING && OceanBase.Player.oxygen <= 25) {
       const pulse = 0.55 + 0.45 * Math.sin(this.elapsedTime * 8);
       ctx.save();

@@ -9,6 +9,7 @@ OceanBase.Enemies = {
   reset(levelConfig) {
     this.list = [];
     this.time = 0;
+    this.bossSpawned = false;
 
     const lvl = (levelConfig && levelConfig.id) || 1;
     const count = (levelConfig && levelConfig.enemyCount) || 2;
@@ -54,14 +55,20 @@ OceanBase.Enemies = {
       const e = this.list[i];
       if (Math.hypot(e.x - x, e.y - y) <= e.radius + radius) {
         e.hp -= amount;
-        e.stunTimer = 0.6;
+        e.stunTimer = e.type === "boss" ? 0.9 : 0.6;
         hit++;
         if (e.hp <= 0) {
           if (OceanBase.Collision) {
-            OceanBase.Collision.spawnEffect(e.x, e.y, "#fb7185", 10, 28);
+            OceanBase.Collision.spawnEffect(e.x, e.y, e.type === "boss" ? "#facc15" : "#fb7185", 14, e.type === "boss" ? 65 : 28);
           }
+          const wasBoss = e.type === "boss";
           this.list.splice(i, 1);
-          if (OceanBase.Game) OceanBase.Game.score += 150;
+          if (OceanBase.Game) {
+            OceanBase.Game.score += wasBoss ? 1500 : 150;
+            if (wasBoss) {
+              OceanBase.Game.setState(OceanBase.STATES.WON);
+            }
+          }
         }
       }
     }
@@ -124,6 +131,34 @@ OceanBase.Enemies = {
       e.x = Math.max(minX, Math.min(maxX, e.x));
       e.y = Math.max(minY, Math.min(maxY, e.y));
     }
+
+    // Spawn Abyssal Leviathan boss once on Level 4
+    if (OceanBase.Game && OceanBase.Game.currentLevelIndex === 3 && !this.bossSpawned) {
+      this.bossSpawned = true;
+      this.list.push({
+        id: 999,
+        type: "boss",
+        name: "ABYSSAL LEVIATHAN",
+        x: 920,
+        y: 340,
+        homeX: 900,
+        homeY: 340,
+        vx: -80,
+        vy: 0,
+        speed: 95,
+        radius: 46,
+        damage: 25,
+        detectRadius: 900,
+        patrolRange: 220,
+        phase: 0,
+        facing: -1,
+        hp: 5,
+        maxHp: 5,
+        stunTimer: 0,
+        chargeTimer: 3.5,
+        warningTimer: 0
+      });
+    }
   },
 
   render(ctx) {
@@ -139,6 +174,8 @@ OceanBase.Enemies = {
         this.renderHostileFish(ctx, e);
       } else if (e.type === "creature") {
         this.renderSeaCreature(ctx, e);
+      } else if (e.type === "boss") {
+        this.renderBoss(ctx, e);
       } else {
         this.renderHazard(ctx, e);
       }
@@ -257,6 +294,64 @@ OceanBase.Enemies = {
     ctx.fillStyle = "#ef4444";
     ctx.beginPath();
     ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  renderBoss(ctx, e) {
+    ctx.scale(e.facing, 1);
+    const pulse = 1 + Math.sin(e.phase * 0.8) * 0.06;
+
+    // Boss warning aura
+    ctx.save();
+    ctx.strokeStyle = `rgba(244, 63, 94, ${0.28 + 0.25 * Math.sin(this.time * 6)})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 56 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sweeping tail
+    ctx.fillStyle = "#4c1d95";
+    ctx.beginPath();
+    ctx.moveTo(-36, 0);
+    ctx.lineTo(-76, -24 + Math.sin(e.phase) * 10);
+    ctx.lineTo(-64, 0);
+    ctx.lineTo(-76, 24 + Math.sin(e.phase) * 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Armored body
+    const grad = ctx.createRadialGradient(8, -10, 6, 0, 0, 48);
+    grad.addColorStop(0, "#be123c");
+    grad.addColorStop(0.6, "#581c87");
+    grad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 48 * pulse, 34 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Dorsal spines
+    ctx.fillStyle = "#fb7185";
+    for (let i = -2; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 14, -28);
+      ctx.lineTo(i * 14 + 6, -46);
+      ctx.lineTo(i * 14 + 14, -26);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Glowing eyes
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(24, -10, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.arc(26, -10, 3, 0, Math.PI * 2);
     ctx.fill();
   }
 };
