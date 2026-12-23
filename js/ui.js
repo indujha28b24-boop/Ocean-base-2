@@ -19,6 +19,7 @@ OceanBase.UI = {
       score: document.getElementById("hud-score"),
       overlay: document.getElementById("overlay"),
       subtitle: document.getElementById("overlay-subtitle"),
+      levelGrid: document.getElementById("level-grid"),
       btnStart: document.getElementById("btn-start"),
       btnRestart: document.getElementById("btn-restart"),
       abilityBar: document.getElementById("ability-bar"),
@@ -60,11 +61,45 @@ OceanBase.UI = {
     }
   },
 
-  showOverlay(subtitleText, showRestart = false) {
+  showOverlay(subtitleText, showRestart = false, showLevels = false) {
     this.elements.subtitle.textContent = subtitleText;
     this.elements.btnStart.classList.toggle("hidden", showRestart);
     this.elements.btnRestart.classList.toggle("hidden", !showRestart);
+    if (this.elements.levelGrid) {
+      this.elements.levelGrid.classList.toggle("hidden", !showLevels);
+      if (showLevels) this.renderLevelCards();
+    }
     this.elements.overlay.classList.remove("hidden");
+  },
+
+  renderLevelCards() {
+    const grid = this.elements.levelGrid;
+    if (!grid || !OceanBase.Levels) return;
+    grid.innerHTML = "";
+    const unlockedCount = OceanBase.Levels.getUnlockedCount();
+
+    OceanBase.Levels.data.forEach((lvl, idx) => {
+      const unlocked = lvl.id <= unlockedCount;
+      const card = document.createElement("div");
+      card.className = `level-card${unlocked ? "" : " locked"}`;
+      card.innerHTML = `
+        <div class="level-card-header">
+          <span class="level-card-title">${lvl.code} ${lvl.name}</span>
+          <span class="level-card-badge">${unlocked ? "UNLOCKED" : "LOCKED"}</span>
+        </div>
+        <div class="level-card-meta">Difficulty: ${lvl.difficulty}</div>
+        <div class="level-card-desc">${lvl.description}</div>
+        <div class="level-card-obj">Objective: ${lvl.objectiveText}</div>
+      `;
+      if (unlocked) {
+        card.addEventListener("click", () => {
+          if (OceanBase.Game && OceanBase.Game.startLevel) {
+            OceanBase.Game.startLevel(idx);
+          }
+        });
+      }
+      grid.appendChild(card);
+    });
   },
 
   hideOverlay() {

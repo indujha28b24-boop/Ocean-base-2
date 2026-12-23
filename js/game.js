@@ -168,7 +168,7 @@ OceanBase.Game = {
 
     if (newState === S.MENU) {
       OceanBase.UI.hideHUD();
-      OceanBase.UI.showOverlay("Phase 02 – Engine Ready • Press Start", false);
+      OceanBase.UI.showOverlay("Select a sector to begin your mission", false, true);
     } else if (newState === S.PLAYING) {
       OceanBase.UI.hideOverlay();
       OceanBase.UI.showHUD();
@@ -185,9 +185,13 @@ OceanBase.Game = {
   },
 
   startGame() {
+    this.startLevel(0);
+  },
+
+  startLevel(index) {
     this.score = 0;
     this.elapsedTime = 0;
-    this.loadLevel(0);
+    this.loadLevel(index);
     this.setState(OceanBase.STATES.PLAYING);
   },
 
@@ -212,6 +216,7 @@ OceanBase.Game = {
 
   nextLevel() {
     if (this.currentLevelIndex + 1 < OceanBase.Levels.getTotal()) {
+      OceanBase.Levels.unlock(this.currentLevelIndex + 2);
       this.loadLevel(this.currentLevelIndex + 1);
       this.setState(OceanBase.STATES.PLAYING);
     } else {

@@ -89,13 +89,89 @@ body {
 }
 
 .overlay-card {
-  min-width: 320px;
-  padding: 32px 40px;
+  width: min(92%, 820px);
+  padding: 28px 34px;
   text-align: center;
-  background: var(--panel-bg);
-  border: 1px solid var(--border-accent);
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  background: rgba(4, 18, 34, 0.92);
+  border: 1.5px solid var(--border-accent);
+  border-radius: 12px;
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.22), 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.level-card {
+  padding: 14px 16px;
+  background: rgba(8, 34, 58, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.level-card:hover:not(.locked) {
+  transform: translateY(-2px);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+
+.level-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.level-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.level-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.level-card-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.level-card.locked .level-card-badge {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+.level-card-meta {
+  font-size: 11px;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.level-card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.level-card-obj {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5eead4;
 }
 
 .overlay-code {

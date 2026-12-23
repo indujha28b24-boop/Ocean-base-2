@@ -3,10 +3,16 @@
 window.OceanBase = window.OceanBase || {};
 
 OceanBase.Levels = {
+  STORAGE_KEY: "oceanBase_unlockedLevel",
+
   data: [
     {
       id: 1,
-      name: "Shallow Reef",
+      code: "01",
+      name: "Training Trench",
+      difficulty: "Easy",
+      description: "Learn submarine controls, gather Energy Crystals, and dock safely.",
+      objectiveText: "Collect 5 Crystals & Dock",
       backgroundTop: "#0e4d73",
       backgroundBottom: "#06253b",
       resourceGoal: 5,
@@ -17,7 +23,11 @@ OceanBase.Levels = {
     },
     {
       id: 2,
-      name: "Kelp Trench",
+      code: "02",
+      name: "Abyssal Chokepoint",
+      difficulty: "Medium",
+      description: "Navigate tighter waters patrolled by hostile fish and sea creatures.",
+      objectiveText: "Collect 8 Crystals & Dock",
       backgroundTop: "#0b3d5c",
       backgroundBottom: "#051d2e",
       resourceGoal: 8,
@@ -28,7 +38,11 @@ OceanBase.Levels = {
     },
     {
       id: 3,
-      name: "Thermal Vents",
+      code: "03",
+      name: "Deep Ocean Challenge",
+      difficulty: "Hard",
+      description: "Endure heavy oxygen drain while avoiding spinning hazards and stalkers.",
+      objectiveText: "Collect 12 Crystals & Dock",
       backgroundTop: "#0a2f47",
       backgroundBottom: "#041522",
       resourceGoal: 12,
@@ -39,7 +53,11 @@ OceanBase.Levels = {
     },
     {
       id: 4,
-      name: "Abyssal Sector",
+      code: "04",
+      name: "Abyss Final Challenge",
+      difficulty: "Extreme",
+      description: "Master every ability to harvest the deepest sector and return to base.",
+      objectiveText: "Collect 16 Crystals & Dock",
       backgroundTop: "#071f33",
       backgroundBottom: "#020b14",
       resourceGoal: 16,
@@ -57,5 +75,23 @@ OceanBase.Levels = {
   getByIndex(index) {
     const safeIndex = Math.max(0, Math.min(index, this.data.length - 1));
     return this.data[safeIndex];
+  },
+
+  getUnlockedCount() {
+    try {
+      const saved = parseInt(localStorage.getItem(this.STORAGE_KEY), 10);
+      return Number.isFinite(saved) ? Math.max(1, Math.min(saved, this.data.length)) : 1;
+    } catch (_err) {
+      return 1;
+    }
+  },
+
+  unlock(levelNumber) {
+    try {
+      const next = Math.max(this.getUnlockedCount(), Math.min(levelNumber, this.data.length));
+      localStorage.setItem(this.STORAGE_KEY, String(next));
+    } catch (_err) {
+      // Ignore storage errors
+    }
   }
 };
