@@ -23,6 +23,9 @@ OceanBase.Player = {
   maxHealth: 100,
   oxygen: 100,
   maxOxygen: 100,
+  ore: 0,
+  cargo: 0,
+  cargoCapacity: 10,
 
   reset(spawn = { x: 160, y: 360 }) {
     this.x = spawn.x;
@@ -34,6 +37,19 @@ OceanBase.Player = {
     this.thrust = 0;
     this.health = this.maxHealth;
     this.oxygen = this.maxOxygen;
+    this.ore = 0;
+    this.cargo = 0;
+  },
+
+  repairHull() {
+    if (this.ore <= 0 || this.health >= this.maxHealth) return false;
+    this.ore -= 1;
+    this.cargo = Math.max(0, this.cargo - 1);
+    this.health = Math.min(this.maxHealth, this.health + 25);
+    if (OceanBase.Collision) {
+      OceanBase.Collision.spawnEffect(this.x, this.y, "#4ade80", 10, 30);
+    }
+    return true;
   },
 
   getHitbox() {

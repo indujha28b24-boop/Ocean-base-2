@@ -5,6 +5,7 @@ window.OceanBase = window.OceanBase || {};
 OceanBase.Resources = {
   items: [],
   capsules: [],
+  oreNodes: [],
   collected: 0,
   time: 0,
   audioCtx: null,
@@ -13,6 +14,7 @@ OceanBase.Resources = {
   reset(levelConfig) {
     this.items = [];
     this.capsules = [];
+    this.oreNodes = [];
     this.collected = 0;
     this.time = 0;
 
@@ -73,6 +75,26 @@ OceanBase.Resources = {
         y: cy,
         radius: 16,
         oxygenRestore: 35,
+        phase: Math.random() * Math.PI * 2,
+        collected: false,
+        collectAnim: 0
+      });
+    }
+
+    // Spawn Ore nodes near the seabed and lower-mid arena
+    const oreCount = 3 + ((levelConfig && levelConfig.id) || 1);
+    for (let i = 0; i < oreCount; i++) {
+      const slot = (i + 0.5) / oreCount;
+      const ox = Math.max(minX, Math.min(maxX, minX + slot * (maxX - minX) + (Math.random() - 0.5) * 90));
+      const oy = height - 92 - Math.random() * 140;
+      this.oreNodes.push({
+        id: i,
+        baseX: ox,
+        baseY: oy,
+        x: ox,
+        y: oy,
+        radius: 16,
+        value: 75,
         phase: Math.random() * Math.PI * 2,
         collected: false,
         collectAnim: 0
@@ -145,6 +167,30 @@ OceanBase.Resources = {
         player.oxygen = Math.min(player.maxOxygen, player.oxygen + cap.oxygenRestore);
         this.playCollectSound();
         OceanBase.Collision.spawnEffect(cap.x, cap.y, "#34d399", 10, 30);
+      }
+    }
+
+    // Update & collect Ore nodes (respects cargo capacity)
+    for (const ore of this.oreNodes) {
+      if (ore.collected) {
+        ore.collectAnim = Math.min(1, ore.collectAnim + dt * 4.5);
+        continue;
+      }
+
+      ore.y = ore.baseY + Math.sin(this.time * 1.8 + ore.phase) * 3;
+
+      if (
+        pBox &&
+        player.cargo < player.cargoCapacity &&
+        OceanBase.Collision &&
+        OceanBase.Collision.circleCircle(pBox.cx, pBox.cy, pBox.radius, ore.x, ore.y, ore.radius)
+      ) {
+        ore.collected = true;
+        player.ore += 1;
+        player.cargo += 1;
+        if (OceanBase.Game) OceanBase.Game.score += ore.value;
+        this.playCollectSound();
+        OceanBase.Collision.spawnEffect(ore.x, ore.y, "#f59e0b", 10, 28);
       }
     }
   },
@@ -243,6 +289,44 @@ OceanBase.Resources = {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("O2", 0, 0.5);
+
+      ctx.restore();
+    }
+
+    // Render Ore nodes
+    for (const ore of this.oreNodes) {
+      if (ore.collected && ore.collectAnim >= 1) continue;
+
+      const scale = ore.collected ? 1 + ore.collectAnim * 0.7 : 1;
+      const alpha = ore.collected ? 1 - ore.collectAnim : 1;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(ore.x, ore.y);
+      ctx.scale(scale, scale);
+
+      // Rock body
+      ctx.fillStyle = "#57534e";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-14, 4);
+      ctx.lineTo(-9, -12);
+      ctx.lineTo(6, -14);
+      ctx.lineTo(15, -2);
+      ctx.lineTo(11, 12);
+      ctx.lineTo(-7, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden ore veins
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(-4, -3, 3.2, 0, Math.PI * 2);
+      ctx.arc(5, 3, 2.8, 0, Math.PI * 2);
+      ctx.arc(2, -7, 2.0, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.restore();
     }

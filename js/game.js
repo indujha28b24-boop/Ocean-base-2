@@ -139,6 +139,11 @@ OceanBase.Game = {
       ) {
         this.startGame();
       }
+    } else if (code === "KeyH" || code === "KeyE") {
+      if (this.state === OceanBase.STATES.PLAYING) {
+        OceanBase.Player.repairHull();
+        this.syncHUD();
+      }
     }
   },
 
@@ -207,7 +212,10 @@ OceanBase.Game = {
       oxygen: OceanBase.Player.oxygen,
       resources: OceanBase.Resources.collected,
       resourceGoal: levelConfig.resourceGoal,
-      score: this.score
+      score: this.score,
+      ore: OceanBase.Player.ore,
+      cargo: OceanBase.Player.cargo,
+      cargoCapacity: OceanBase.Player.cargoCapacity
     });
   },
 
@@ -240,6 +248,15 @@ OceanBase.Game = {
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
     OceanBase.Collision.checkAll(this, dt);
+
+    // Deposit cargo when docked at the base
+    if (OceanBase.Collision.dockActive && OceanBase.Player.cargo > 0) {
+      const deposited = OceanBase.Player.cargo;
+      this.score += deposited * 50;
+      OceanBase.Player.cargo = 0;
+      OceanBase.Player.ore = 0;
+      OceanBase.Collision.spawnEffect(OceanBase.Player.x, OceanBase.Player.y, "#38bdf8", 12, 34);
+    }
 
     // Gradual oxygen consumption balanced per level
     const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
