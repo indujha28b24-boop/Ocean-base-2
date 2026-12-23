@@ -23,6 +23,11 @@ OceanBase.Player = {
   maxHealth: 100,
   oxygen: 100,
   maxOxygen: 100,
+  energy: 100,
+  maxEnergy: 100,
+  scrubberOn: false,
+  scrubberCooldown: 0,
+  scrubberAnim: 0,
   ore: 0,
   cargo: 0,
   cargoCapacity: 10,
@@ -38,9 +43,26 @@ OceanBase.Player = {
     this.thrust = 0;
     this.health = this.maxHealth;
     this.oxygen = this.maxOxygen;
+    this.energy = this.maxEnergy;
+    this.scrubberOn = false;
+    this.scrubberCooldown = 0;
+    this.scrubberAnim = 0;
     this.ore = 0;
     this.cargo = 0;
     this.damageFlash = 0;
+  },
+
+  toggleScrubber() {
+    if (this.scrubberOn) {
+      this.scrubberOn = false;
+      this.scrubberCooldown = 0.6;
+      return false;
+    }
+    if (this.scrubberCooldown > 0 || this.energy < 10) {
+      return false;
+    }
+    this.scrubberOn = true;
+    return true;
   },
 
   canRepairHull() {
@@ -142,6 +164,24 @@ OceanBase.Player = {
 
     if (this.damageFlash > 0) {
       this.damageFlash = Math.max(0, this.damageFlash - dt);
+    }
+
+    if (this.scrubberCooldown > 0) {
+      this.scrubberCooldown = Math.max(0, this.scrubberCooldown - dt);
+    }
+
+    // O2 Scrubber active logic: consumes energy, restores oxygen
+    if (this.scrubberOn) {
+      this.scrubberAnim += dt * 6;
+      this.energy = Math.max(0, this.energy - 14 * dt);
+      this.oxygen = Math.min(this.maxOxygen, this.oxygen + 16 * dt);
+      if (this.energy <= 0 || this.oxygen >= this.maxOxygen) {
+        this.scrubberOn = false;
+        this.scrubberCooldown = 1.0;
+      }
+    } else {
+      // Slow passive energy trickle so player can recover
+      this.energy = Math.min(this.maxEnergy, this.energy + 1.5 * dt);
     }
   },
 
@@ -261,5 +301,17 @@ OceanBase.Player = {
     }
 
     ctx.restore();
+
+    // O2 Scrubber active aura ring
+    if (this.scrubberOn) {
+      ctx.save();
+      const pulse = 0.5 + 0.5 * Math.sin(this.scrubberAnim);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${0.4 + pulse * 0.45})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 44 + pulse * 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 };

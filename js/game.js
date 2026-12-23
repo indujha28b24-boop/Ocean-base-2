@@ -144,6 +144,11 @@ OceanBase.Game = {
         OceanBase.Player.repairHull();
         this.syncHUD();
       }
+    } else if (code === "Digit1") {
+      if (this.state === OceanBase.STATES.PLAYING) {
+        OceanBase.Player.toggleScrubber();
+        this.syncHUD();
+      }
     }
   },
 

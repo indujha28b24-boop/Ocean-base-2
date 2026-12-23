@@ -140,3 +140,48 @@ button:active {
 .hidden {
   display: none !important;
 }
+
+/* Bottom Control Panel */
+.ability-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.ability-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(4, 19, 34, 0.85);
+  border: 1px solid var(--border-accent);
+  border-radius: 6px;
+}
+
+.ability-slot.active {
+  border-color: #34d399;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+}
+
+.ability-key {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.ability-state {
+  color: var(--text-muted);
+}
+
+.ability-slot.active .ability-state {
+  color: #34d399;
+}

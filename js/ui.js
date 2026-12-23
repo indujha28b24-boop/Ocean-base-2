@@ -16,7 +16,11 @@ OceanBase.UI = {
       overlay: document.getElementById("overlay"),
       subtitle: document.getElementById("overlay-subtitle"),
       btnStart: document.getElementById("btn-start"),
-      btnRestart: document.getElementById("btn-restart")
+      btnRestart: document.getElementById("btn-restart"),
+      abilityBar: document.getElementById("ability-bar"),
+      scrubberSlot: document.getElementById("ability-scrubber"),
+      scrubberState: document.getElementById("scrubber-state"),
+      energy: document.getElementById("hud-energy")
     };
   },
 
@@ -32,11 +36,19 @@ OceanBase.UI = {
   showHUD() {
     this.elements.hud.classList.remove("hidden");
     this.elements.hud.setAttribute("aria-hidden", "false");
+    if (this.elements.abilityBar) {
+      this.elements.abilityBar.classList.remove("hidden");
+      this.elements.abilityBar.setAttribute("aria-hidden", "false");
+    }
   },
 
   hideHUD() {
     this.elements.hud.classList.add("hidden");
     this.elements.hud.setAttribute("aria-hidden", "true");
+    if (this.elements.abilityBar) {
+      this.elements.abilityBar.classList.add("hidden");
+      this.elements.abilityBar.setAttribute("aria-hidden", "true");
+    }
   },
 
   showOverlay(subtitleText, showRestart = false) {
@@ -60,5 +72,18 @@ OceanBase.UI = {
     this.elements.oxygen.style.color = o2Pct <= 25 ? "#fb7185" : "";
     this.elements.resources.textContent = `RES: ${resources}/${resourceGoal} | ORE: ${ore} | CARGO: ${cargo}/${cargoCapacity}`;
     this.elements.score.textContent = `SCORE: ${score}`;
+
+    if (this.elements.scrubberSlot && this.elements.scrubberState && OceanBase.Player) {
+      const p = OceanBase.Player;
+      this.elements.scrubberSlot.classList.toggle("active", p.scrubberOn);
+      this.elements.scrubberState.textContent = p.scrubberOn
+        ? "ON"
+        : p.scrubberCooldown > 0
+          ? "WAIT"
+          : "OFF";
+      if (this.elements.energy) {
+        this.elements.energy.textContent = `${Math.ceil(p.energy)}%`;
+      }
+    }
   }
 };
