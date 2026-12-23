@@ -37,17 +37,21 @@ OceanBase.UI = {
   },
 
   bindActions({ onStart, onRestart, onNextLevel, onMenu }) {
+    const wrap = (fn) => (e) => {
+      if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      fn();
+    };
     if (this.elements.btnStart) {
-      this.elements.btnStart.addEventListener("click", onStart);
+      this.elements.btnStart.addEventListener("click", wrap(onStart));
     }
     if (this.elements.btnRestart) {
-      this.elements.btnRestart.addEventListener("click", onRestart);
+      this.elements.btnRestart.addEventListener("click", wrap(onRestart));
     }
     if (this.elements.btnNextLevel && onNextLevel) {
-      this.elements.btnNextLevel.addEventListener("click", onNextLevel);
+      this.elements.btnNextLevel.addEventListener("click", wrap(onNextLevel));
     }
     if (this.elements.btnMenu && onMenu) {
-      this.elements.btnMenu.addEventListener("click", onMenu);
+      this.elements.btnMenu.addEventListener("click", wrap(onMenu));
     }
   },
 

@@ -35,7 +35,7 @@ body {
 
 #game-container {
   position: relative;
-  width: min(100vw, 1280px);
+  width: min(100vw, 177.78vh, 1280px);
   aspect-ratio: 16 / 9;
   background: var(--bg-ocean);
   border: 2px solid var(--border-accent);
@@ -264,6 +264,16 @@ button:active {
   color: var(--text-muted);
 }
 
-.ability-slot.active .ability-state {
-  color: #34d399;
+@media (max-width: 960px) {
+  .hud {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .ability-slot {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .level-grid {
+    gap: 8px;
+  }
 }
