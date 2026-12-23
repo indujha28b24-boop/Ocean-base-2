@@ -179,6 +179,12 @@ OceanBase.Game = {
     OceanBase.Player.reset(levelConfig.spawnPlayer);
     OceanBase.Resources.reset(levelConfig);
     OceanBase.Enemies.reset(levelConfig);
+    OceanBase.Collision.reset();
+
+    // Prepared placeholders for level hazards & base dock
+    this.mines = [];
+    this.gates = [];
+    this.dock = levelConfig.dock || { x: 1120, y: 290, width: 110, height: 140 };
 
     this.syncHUD();
   },
@@ -233,6 +239,7 @@ OceanBase.Game = {
     OceanBase.Player.update(dt, this.input, bounds);
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
+    OceanBase.Collision.checkAll(this, dt);
 
     this.syncHUD();
   },
@@ -253,6 +260,10 @@ OceanBase.Game = {
     const ctx = this.ctx;
     const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
 
+    const shake = OceanBase.Collision.getShakeOffset();
+    ctx.save();
+    ctx.translate(shake.x, shake.y);
+
     // 1. Layered underwater environment
     OceanBase.Environment.render(ctx, levelConfig);
 
@@ -260,6 +271,9 @@ OceanBase.Game = {
     OceanBase.Resources.render(ctx);
     OceanBase.Enemies.render(ctx);
     OceanBase.Player.render(ctx);
+    OceanBase.Collision.renderEffects(ctx);
+
+    ctx.restore();
 
     // 3. Engine status watermark (level + state)
     ctx.save();
