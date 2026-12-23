@@ -189,7 +189,8 @@ OceanBase.Game = {
     // Prepared placeholders for level hazards & base dock
     this.mines = [];
     this.gates = [];
-    this.dock = levelConfig.dock || { x: 1120, y: 290, width: 110, height: 140 };
+    OceanBase.Base.reset(levelConfig);
+    this.dock = OceanBase.Base.rect;
 
     this.syncHUD();
   },
@@ -248,15 +249,7 @@ OceanBase.Game = {
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
     OceanBase.Collision.checkAll(this, dt);
-
-    // Deposit cargo when docked at the base
-    if (OceanBase.Collision.dockActive && OceanBase.Player.cargo > 0) {
-      const deposited = OceanBase.Player.cargo;
-      this.score += deposited * 50;
-      OceanBase.Player.cargo = 0;
-      OceanBase.Player.ore = 0;
-      OceanBase.Collision.spawnEffect(OceanBase.Player.x, OceanBase.Player.y, "#38bdf8", 12, 34);
-    }
+    OceanBase.Base.update(dt, this);
 
     // Gradual oxygen consumption balanced per level
     const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
@@ -293,6 +286,7 @@ OceanBase.Game = {
     OceanBase.Environment.render(ctx, levelConfig);
 
     // 2. Render game modules
+    OceanBase.Base.render(ctx, this);
     OceanBase.Resources.render(ctx);
     OceanBase.Enemies.render(ctx);
     OceanBase.Player.render(ctx);
