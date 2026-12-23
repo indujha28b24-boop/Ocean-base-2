@@ -48,7 +48,9 @@ OceanBase.Game = {
     OceanBase.UI.init();
     OceanBase.UI.bindActions({
       onStart: () => this.startGame(),
-      onRestart: () => this.startGame()
+      onRestart: () => this.startLevel(this.currentLevelIndex),
+      onNextLevel: () => this.startLevel(this.currentLevelIndex + 1),
+      onMenu: () => this.setState(OceanBase.STATES.MENU)
     });
 
     this.loadLevel(0);
@@ -189,9 +191,14 @@ OceanBase.Game = {
   },
 
   startLevel(index) {
+    const unlockedCount = OceanBase.Levels.getUnlockedCount();
+    const safeIndex = Math.max(0, Math.min(index, OceanBase.Levels.getTotal() - 1));
+    if (safeIndex + 1 > unlockedCount) {
+      return; // Locked levels cannot be started
+    }
     this.score = 0;
     this.elapsedTime = 0;
-    this.loadLevel(index);
+    this.loadLevel(safeIndex);
     this.setState(OceanBase.STATES.PLAYING);
   },
 

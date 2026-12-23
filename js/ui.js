@@ -22,6 +22,8 @@ OceanBase.UI = {
       levelGrid: document.getElementById("level-grid"),
       btnStart: document.getElementById("btn-start"),
       btnRestart: document.getElementById("btn-restart"),
+      btnNextLevel: document.getElementById("btn-next-level"),
+      btnMenu: document.getElementById("btn-menu"),
       abilityBar: document.getElementById("ability-bar"),
       scrubberSlot: document.getElementById("ability-scrubber"),
       scrubberState: document.getElementById("scrubber-state"),
@@ -34,12 +36,18 @@ OceanBase.UI = {
     };
   },
 
-  bindActions({ onStart, onRestart }) {
+  bindActions({ onStart, onRestart, onNextLevel, onMenu }) {
     if (this.elements.btnStart) {
       this.elements.btnStart.addEventListener("click", onStart);
     }
     if (this.elements.btnRestart) {
       this.elements.btnRestart.addEventListener("click", onRestart);
+    }
+    if (this.elements.btnNextLevel && onNextLevel) {
+      this.elements.btnNextLevel.addEventListener("click", onNextLevel);
+    }
+    if (this.elements.btnMenu && onMenu) {
+      this.elements.btnMenu.addEventListener("click", onMenu);
     }
   },
 
@@ -61,10 +69,16 @@ OceanBase.UI = {
     }
   },
 
-  showOverlay(subtitleText, showRestart = false, showLevels = false) {
+  showOverlay(subtitleText, showRestart = false, showLevels = false, showNext = false) {
     this.elements.subtitle.textContent = subtitleText;
     this.elements.btnStart.classList.toggle("hidden", showRestart);
     this.elements.btnRestart.classList.toggle("hidden", !showRestart);
+    if (this.elements.btnNextLevel) {
+      this.elements.btnNextLevel.classList.toggle("hidden", !showNext);
+    }
+    if (this.elements.btnMenu) {
+      this.elements.btnMenu.classList.toggle("hidden", showLevels || !showRestart);
+    }
     if (this.elements.levelGrid) {
       this.elements.levelGrid.classList.toggle("hidden", !showLevels);
       if (showLevels) this.renderLevelCards();
