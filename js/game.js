@@ -207,7 +207,7 @@ OceanBase.Game = {
 
     // Prepared placeholders for level hazards & base dock
     this.mines = [];
-    this.gates = [];
+    this.gates = (levelConfig.gates || []).map((g) => ({ ...g }));
     OceanBase.Base.reset(levelConfig);
     this.dock = OceanBase.Base.rect;
 
@@ -267,6 +267,18 @@ OceanBase.Game = {
     this.elapsedTime += dt;
 
     const bounds = { width: this.width, height: this.height };
+    // Update moving patrol gates
+    for (const g of this.gates) {
+      g.y += g.vy * dt;
+      if (g.y < g.minY) {
+        g.y = g.minY;
+        g.vy = Math.abs(g.vy);
+      } else if (g.y > g.maxY) {
+        g.y = g.maxY;
+        g.vy = -Math.abs(g.vy);
+      }
+    }
+
     OceanBase.Player.update(dt, this.input, bounds);
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
@@ -279,6 +291,12 @@ OceanBase.Game = {
     OceanBase.Player.oxygen = Math.max(0, OceanBase.Player.oxygen - drain * dt);
     if (OceanBase.Player.oxygen <= 0) {
       this.setState(OceanBase.STATES.LOST);
+    }
+
+    // Check survival time limit (e.g., Level 2: 75 seconds)
+    if (levelConfig.timeLimit && this.elapsedTime >= levelConfig.timeLimit) {
+      this.elapsedTime = 0;
+      this.nextLevel();
     }
 
     this.syncHUD();
@@ -309,6 +327,24 @@ OceanBase.Game = {
 
     // 2. Render game modules
     OceanBase.Base.render(ctx, this);
+    // Moving patrol gates
+    for (const g of this.gates) {
+      ctx.save();
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(g.x, g.y, g.width, g.height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Warning hazard stripes
+      ctx.fillStyle = "#facc15";
+      for (let sy = g.y + 18; sy < g.y + g.height - 14; sy += 28) {
+        ctx.fillRect(g.x + 5, sy, g.width - 10, 8);
+      }
+      ctx.restore();
+    }
     OceanBase.Resources.render(ctx);
     OceanBase.Enemies.render(ctx);
     OceanBase.Player.render(ctx);

@@ -26,15 +26,20 @@ OceanBase.Levels = {
       id: 2,
       code: "02",
       name: "Abyssal Chokepoint",
-      difficulty: "Medium",
-      description: "Navigate tighter waters patrolled by hostile fish and sea creatures.",
-      objectiveText: "Collect 8 Crystals & Dock",
+      difficulty: "Intermediate",
+      timeLimit: 75,
+      description: "Navigate moving patrol gates and narrow passages. Survive for 75 seconds.",
+      objectiveText: "Survive 75s • Avoid Patrol Gates",
       backgroundTop: "#0b3d5c",
       backgroundBottom: "#051d2e",
       resourceGoal: 8,
-      enemyCount: 4,
+      enemyCount: 5,
       oxygenDrain: 2.9,
-      oxygenCapsules: 4,
+      oxygenCapsules: 3,
+      gates: [
+        { x: 480, y: 80, width: 28, height: 220, vy: 110, minY: 60, maxY: 420 },
+        { x: 820, y: 340, width: 28, height: 220, vy: -125, minY: 60, maxY: 420 }
+      ],
       spawnPlayer: { x: 160, y: 360 }
     },
     {
