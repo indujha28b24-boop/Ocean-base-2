@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0096 – Ocean Base</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- HUD Overlay (populated/toggled by js/ui.js) -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-left">
+        <span id="hud-level">LVL 1/4</span>
+        <span id="hud-health">HP: 100</span>
+        <span id="hud-oxygen">O2: 100</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-resources">RES: 0</span>
+        <span id="hud-score">SCORE: 0</span>
+      </div>
+    </div>
+
+    <!-- Menu / Status Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-card">
+        <p class="overlay-code">G0096</p>
+        <h1 class="overlay-title">OCEAN BASE</h1>
+        <p id="overlay-subtitle" class="overlay-subtitle">Phase 01 – Project Setup Ready</p>
+        <div class="overlay-actions">
+          <button id="btn-start" type="button">Start</button>
+          <button id="btn-restart" type="button" class="hidden">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular game scripts (loaded in dependency order) -->
+  <script src="js/levels.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/resources.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* G0096 – Ocean Base | UI Module */
+
+window.OceanBase = window.OceanBase || {};
+
+OceanBase.UI = {
+  elements: {},
+
+  init() {
+    this.elements = {
+      hud: document.getElementById("hud"),
+      level: document.getElementById("hud-level"),
+      health: document.getElementById("hud-health"),
+      oxygen: document.getElementById("hud-oxygen"),
+      resources: document.getElementById("hud-resources"),
+      score: document.getElementById("hud-score"),
+      overlay: document.getElementById("overlay"),
+      subtitle: document.getElementById("overlay-subtitle"),
+      btnStart: document.getElementById("btn-start"),
+      btnRestart: document.getElementById("btn-restart")
+    };
+  },
+
+  bindActions({ onStart, onRestart }) {
+    if (this.elements.btnStart) {
+      this.elements.btnStart.addEventListener("click", onStart);
+    }
+    if (this.elements.btnRestart) {
+      this.elements.btnRestart.addEventListener("click", onRestart);
+    }
+  },
+
+  showHUD() {
+    this.elements.hud.classList.remove("hidden");
+    this.elements.hud.setAttribute("aria-hidden", "false");
+  },
+
+  hideHUD() {
+    this.elements.hud.classList.add("hidden");
+    this.elements.hud.setAttribute("aria-hidden", "true");
+  },
+
+  showOverlay(subtitleText, showRestart = false) {
+    this.elements.subtitle.textContent = subtitleText;
+    this.elements.btnStart.classList.toggle("hidden", showRestart);
+    this.elements.btnRestart.classList.toggle("hidden", !showRestart);
+    this.elements.overlay.classList.remove("hidden");
+  },
+
+  hideOverlay() {
+    this.elements.overlay.classList.add("hidden");
+  },
+
+  updateHUD({ levelNumber, totalLevels, health, oxygen, resources, resourceGoal, score }) {
+    this.elements.level.textContent = `LVL ${levelNumber}/${totalLevels}`;
+    this.elements.health.textContent = `HP: ${Math.ceil(health)}`;
+    this.elements.oxygen.textContent = `O2: ${Math.ceil(oxygen)}`;
+    this.elements.resources.textContent = `RES: ${resources}/${resourceGoal}`;
+    this.elements.score.textContent = `SCORE: ${score}`;
+  }
+};
