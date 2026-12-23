@@ -181,7 +181,9 @@ OceanBase.Collision = {
     this.dockActive = false;
     if (game.dock && this.rectRect(pBox, game.dock)) {
       this.dockActive = true;
-      if (resources.collected >= levelConfig.resourceGoal) {
+      const allResources = resources.collected >= levelConfig.resourceGoal;
+      const allThreatsCleared = enemies.list.length === 0;
+      if (allResources && (!levelConfig.threatsGoal || allThreatsCleared)) {
         this.spawnEffect(player.x, player.y, "#4ade80", 14, 40);
         game.nextLevel();
       }

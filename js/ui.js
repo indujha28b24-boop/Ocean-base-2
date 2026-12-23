@@ -136,9 +136,9 @@ OceanBase.UI = {
     if (this.elements.topEnergy) this.elements.topEnergy.textContent = `EN: ${enPct}%`;
     if (this.elements.objective) {
       this.elements.objective.textContent =
-        resources >= resourceGoal
+        resources >= resourceGoal && threatsRemaining <= 0
           ? "OBJ: Dock at Base!"
-          : `OBJ: Crystals ${resources}/${resourceGoal}`;
+          : `OBJ: Res ${resources}/${resourceGoal} • Threats Left: ${threatsRemaining}`;
     }
     if (this.elements.threats) this.elements.threats.textContent = `THREATS: ${threatsRemaining}`;
     this.elements.resources.textContent = `ORE: ${ore} | CARGO: ${cargo}/${cargoCapacity}`;
