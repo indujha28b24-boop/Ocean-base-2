@@ -149,6 +149,16 @@ OceanBase.Game = {
         OceanBase.Player.toggleScrubber();
         this.syncHUD();
       }
+    } else if (code === "Digit2") {
+      if (this.state === OceanBase.STATES.PLAYING) {
+        OceanBase.Player.toggleShield();
+        this.syncHUD();
+      }
+    } else if (code === "Space") {
+      if (this.state === OceanBase.STATES.PLAYING) {
+        OceanBase.Player.triggerShockPulse();
+        this.syncHUD();
+      }
     }
   },
 

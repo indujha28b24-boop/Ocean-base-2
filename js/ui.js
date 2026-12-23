@@ -20,6 +20,10 @@ OceanBase.UI = {
       abilityBar: document.getElementById("ability-bar"),
       scrubberSlot: document.getElementById("ability-scrubber"),
       scrubberState: document.getElementById("scrubber-state"),
+      shieldSlot: document.getElementById("ability-shield"),
+      shieldState: document.getElementById("shield-state"),
+      pulseSlot: document.getElementById("ability-pulse"),
+      pulseState: document.getElementById("pulse-state"),
       energy: document.getElementById("hud-energy")
     };
   },
@@ -81,6 +85,19 @@ OceanBase.UI = {
         : p.scrubberCooldown > 0
           ? "WAIT"
           : "OFF";
+      if (this.elements.shieldSlot && this.elements.shieldState) {
+        this.elements.shieldSlot.classList.toggle("active", p.shieldOn);
+        this.elements.shieldState.textContent = p.shieldOn
+          ? "ON"
+          : p.shieldCooldown > 0
+            ? "WAIT"
+            : "OFF";
+      }
+      if (this.elements.pulseSlot && this.elements.pulseState) {
+        const ready = p.pulseCooldown <= 0 && p.energy >= 12;
+        this.elements.pulseSlot.classList.toggle("active", ready);
+        this.elements.pulseState.textContent = p.pulseCooldown > 0 ? "WAIT" : ready ? "RDY" : "LOW";
+      }
       if (this.elements.energy) {
         this.elements.energy.textContent = `${Math.ceil(p.energy)}%`;
       }

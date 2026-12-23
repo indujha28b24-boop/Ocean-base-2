@@ -89,6 +89,11 @@ OceanBase.Collision = {
   },
 
   applyDamage(game, player, amount, ox, oy, color) {
+    if (player.shieldOn) {
+      this.pushPlayerAway(player, ox, oy, 200);
+      this.spawnEffect(player.x, player.y, "#38bdf8", 10, 32);
+      return false;
+    }
     if (this.invulnTimer > 0) return false;
     player.health = Math.max(0, player.health - amount);
     player.damageFlash = 0.35;

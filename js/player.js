@@ -28,6 +28,11 @@ OceanBase.Player = {
   scrubberOn: false,
   scrubberCooldown: 0,
   scrubberAnim: 0,
+  shieldOn: false,
+  shieldCooldown: 0,
+  shieldAnim: 0,
+  pulseCooldown: 0,
+  pulseWave: null,
   ore: 0,
   cargo: 0,
   cargoCapacity: 10,
@@ -47,6 +52,11 @@ OceanBase.Player = {
     this.scrubberOn = false;
     this.scrubberCooldown = 0;
     this.scrubberAnim = 0;
+    this.shieldOn = false;
+    this.shieldCooldown = 0;
+    this.shieldAnim = 0;
+    this.pulseCooldown = 0;
+    this.pulseWave = null;
     this.ore = 0;
     this.cargo = 0;
     this.damageFlash = 0;
@@ -62,6 +72,46 @@ OceanBase.Player = {
       return false;
     }
     this.scrubberOn = true;
+    return true;
+  },
+
+  toggleShield() {
+    if (this.shieldOn) {
+      this.shieldOn = false;
+      this.shieldCooldown = 0.8;
+      return false;
+    }
+    if (this.shieldCooldown > 0 || this.energy < 10) {
+      return false;
+    }
+    this.shieldOn = true;
+    return true;
+  },
+
+  triggerShockPulse() {
+    if (this.pulseCooldown > 0 || this.energy < 12) {
+      return false;
+    }
+    this.energy = Math.max(0, this.energy - 12);
+    this.pulseCooldown = 2.0;
+    this.pulseWave = { x: this.x, y: this.y, radius: 18, maxRadius: 175, life: 0, duration: 0.45 };
+
+    if (OceanBase.Enemies && OceanBase.Enemies.damageAt) {
+      OceanBase.Enemies.damageAt(this.x, this.y, 175, 2);
+    }
+    if (OceanBase.Game && Array.isArray(OceanBase.Game.mines)) {
+      for (const mine of OceanBase.Game.mines) {
+        if (!mine.exploded && Math.hypot(mine.x - this.x, mine.y - this.y) <= 175) {
+          mine.exploded = true;
+          if (OceanBase.Collision) {
+            OceanBase.Collision.spawnEffect(mine.x, mine.y, "#38bdf8", 8, 24);
+          }
+        }
+      }
+    }
+    if (OceanBase.Collision) {
+      OceanBase.Collision.triggerShake(4, 0.14);
+    }
     return true;
   },
 
@@ -169,6 +219,32 @@ OceanBase.Player = {
     if (this.scrubberCooldown > 0) {
       this.scrubberCooldown = Math.max(0, this.scrubberCooldown - dt);
     }
+    if (this.shieldCooldown > 0) {
+      this.shieldCooldown = Math.max(0, this.shieldCooldown - dt);
+    }
+    if (this.pulseCooldown > 0) {
+      this.pulseCooldown = Math.max(0, this.pulseCooldown - dt);
+    }
+
+    // Shockwave animation
+    if (this.pulseWave) {
+      this.pulseWave.life += dt;
+      const t = this.pulseWave.life / this.pulseWave.duration;
+      this.pulseWave.radius = 18 + (this.pulseWave.maxRadius - 18) * t;
+      if (this.pulseWave.life >= this.pulseWave.duration) {
+        this.pulseWave = null;
+      }
+    }
+
+    // Repulsor Shield active logic
+    if (this.shieldOn) {
+      this.shieldAnim += dt * 7;
+      this.energy = Math.max(0, this.energy - 12 * dt);
+      if (this.energy <= 0) {
+        this.shieldOn = false;
+        this.shieldCooldown = 1.2;
+      }
+    }
 
     // O2 Scrubber active logic: consumes energy, restores oxygen
     if (this.scrubberOn) {
@@ -179,8 +255,8 @@ OceanBase.Player = {
         this.scrubberOn = false;
         this.scrubberCooldown = 1.0;
       }
-    } else {
-      // Slow passive energy trickle so player can recover
+    } else if (!this.shieldOn) {
+      // Slow passive energy trickle when no active drain is running
       this.energy = Math.min(this.maxEnergy, this.energy + 1.5 * dt);
     }
   },
@@ -310,6 +386,37 @@ OceanBase.Player = {
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(this.x, this.y, 44 + pulse * 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Repulsor Shield barrier
+    if (this.shieldOn) {
+      ctx.save();
+      const pulse = 0.5 + 0.5 * Math.sin(this.shieldAnim);
+      const shieldGrad = ctx.createRadialGradient(this.x, this.y, 20, this.x, this.y, 54);
+      shieldGrad.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+      shieldGrad.addColorStop(1, `rgba(56, 189, 248, ${0.35 + pulse * 0.25})`);
+      ctx.fillStyle = shieldGrad;
+      ctx.strokeStyle = "#7dd3fc";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 52 + pulse * 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Sub Shock Pulse circular shockwave
+    if (this.pulseWave) {
+      const pw = this.pulseWave;
+      const alpha = 1 - pw.life / pw.duration;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 6 * alpha + 1;
+      ctx.beginPath();
+      ctx.arc(pw.x, pw.y, pw.radius, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
