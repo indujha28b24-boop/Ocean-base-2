@@ -26,6 +26,7 @@ OceanBase.Player = {
   ore: 0,
   cargo: 0,
   cargoCapacity: 10,
+  damageFlash: 0,
 
   reset(spawn = { x: 160, y: 360 }) {
     this.x = spawn.x;
@@ -39,15 +40,21 @@ OceanBase.Player = {
     this.oxygen = this.maxOxygen;
     this.ore = 0;
     this.cargo = 0;
+    this.damageFlash = 0;
+  },
+
+  canRepairHull() {
+    return this.ore >= 2 && this.oxygen >= 14 && this.health < this.maxHealth;
   },
 
   repairHull() {
-    if (this.ore <= 0 || this.health >= this.maxHealth) return false;
-    this.ore -= 1;
-    this.cargo = Math.max(0, this.cargo - 1);
+    if (!this.canRepairHull()) return false;
+    this.ore -= 2;
+    this.cargo = Math.max(0, this.cargo - 2);
+    this.oxygen = Math.max(0, this.oxygen - 14);
     this.health = Math.min(this.maxHealth, this.health + 25);
     if (OceanBase.Collision) {
-      OceanBase.Collision.spawnEffect(this.x, this.y, "#4ade80", 10, 30);
+      OceanBase.Collision.spawnEffect(this.x, this.y, "#4ade80", 12, 34);
     }
     return true;
   },
@@ -132,6 +139,10 @@ OceanBase.Player = {
     // Propeller & engine glow intensity
     this.thrust = Math.min(1, speed / this.maxSpeed);
     this.propAngle += dt * (8 + this.thrust * 22);
+
+    if (this.damageFlash > 0) {
+      this.damageFlash = Math.max(0, this.damageFlash - dt);
+    }
   },
 
   render(ctx) {
@@ -240,6 +251,14 @@ OceanBase.Player = {
     ctx.arc(-4, -3, 4.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // Hull damage flash overlay
+    if (this.damageFlash > 0) {
+      ctx.fillStyle = `rgba(244, 63, 94, ${Math.min(0.75, this.damageFlash * 2.2)})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
