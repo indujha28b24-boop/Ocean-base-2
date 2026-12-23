@@ -1,30 +1,50 @@
-/* G0096 – Ocean Base | Core Game Controller */
+/* G0096 – Ocean Base | Core Game Engine (Phase 02) */
 
 window.OceanBase = window.OceanBase || {};
+
+OceanBase.STATES = {
+  MENU: "MENU",
+  PLAYING: "PLAYING",
+  PAUSED: "PAUSED",
+  WON: "WON",
+  LOST: "LOST"
+};
 
 OceanBase.Game = {
   canvas: null,
   ctx: null,
   width: 1280,
   height: 720,
+  dpr: 1,
 
-  state: "menu", // menu | playing | paused | levelComplete | victory | gameover
+  state: OceanBase.STATES.MENU,
   currentLevelIndex: 0,
   score: 0,
+  elapsedTime: 0,
   lastTime: 0,
   rafId: null,
+  bubbles: [],
 
   input: {
-    keys: {}
+    keys: {},
+    justPressed: {},
+    mouse: {
+      x: 0,
+      y: 0,
+      down: false,
+      clicked: false
+    }
   },
 
   init(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
-    this.width = canvas.width;
-    this.height = canvas.height;
+    this.resizeCanvas();
+    this.initBubbles();
 
     this.bindInput();
+    window.addEventListener("resize", () => this.resizeCanvas());
+
     OceanBase.UI.init();
     OceanBase.UI.bindActions({
       onStart: () => this.startGame(),
@@ -32,40 +52,144 @@ OceanBase.Game = {
     });
 
     this.loadLevel(0);
-    this.render();
-  },
+    this.setState(OceanBase.STATES.MENU);
 
-  bindInput() {
-    window.addEventListener("keydown", (e) => {
-      this.input.keys[e.code] = true;
-    });
-    window.addEventListener("keyup", (e) => {
-      this.input.keys[e.code] = false;
-    });
-  },
-
-  startGame() {
-    this.score = 0;
-    this.loadLevel(0);
-    this.state = "playing";
-    OceanBase.UI.hideOverlay();
-    OceanBase.UI.showHUD();
-
+    // Start the continuous requestAnimationFrame loop
     this.lastTime = performance.now();
     if (!this.rafId) {
       this.rafId = requestAnimationFrame((t) => this.loop(t));
     }
   },
 
+  resizeCanvas() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = this.width * this.dpr;
+    this.canvas.height = this.height * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  },
+
+  initBubbles() {
+    this.bubbles = [];
+    for (let i = 0; i < 24; i++) {
+      this.bubbles.push({
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        r: 1.5 + Math.random() * 4,
+        speed: 18 + Math.random() * 38,
+        drift: Math.random() * Math.PI * 2
+      });
+    }
+  },
+
+  bindInput() {
+    const preventKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
+
+    window.addEventListener("keydown", (e) => {
+      if (preventKeys.includes(e.code)) {
+        e.preventDefault();
+      }
+      if (!this.input.keys[e.code]) {
+        this.input.justPressed[e.code] = true;
+      }
+      this.input.keys[e.code] = true;
+      this.handleGlobalKey(e.code);
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.input.keys[e.code] = false;
+    });
+
+    window.addEventListener("blur", () => {
+      this.input.keys = {};
+      this.input.mouse.down = false;
+    });
+
+    this.canvas.addEventListener("mousemove", (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.input.mouse.x = ((e.clientX - rect.left) / rect.width) * this.width;
+      this.input.mouse.y = ((e.clientY - rect.top) / rect.height) * this.height;
+    });
+
+    this.canvas.addEventListener("mousedown", (e) => {
+      if (e.button === 0) {
+        this.input.mouse.down = true;
+        this.input.mouse.clicked = true;
+      }
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (e.button === 0) {
+        this.input.mouse.down = false;
+      }
+    });
+  },
+
+  handleGlobalKey(code) {
+    if (code === "KeyP" || code === "Escape") {
+      if (this.state === OceanBase.STATES.PLAYING) {
+        this.setState(OceanBase.STATES.PAUSED);
+      } else if (this.state === OceanBase.STATES.PAUSED) {
+        this.setState(OceanBase.STATES.PLAYING);
+      }
+    } else if (code === "KeyR") {
+      if (
+        this.state === OceanBase.STATES.PAUSED ||
+        this.state === OceanBase.STATES.WON ||
+        this.state === OceanBase.STATES.LOST
+      ) {
+        this.startGame();
+      }
+    }
+  },
+
+  setState(newState) {
+    this.state = newState;
+    const S = OceanBase.STATES;
+
+    if (newState === S.MENU) {
+      OceanBase.UI.hideHUD();
+      OceanBase.UI.showOverlay("Phase 02 – Engine Ready • Press Start", false);
+    } else if (newState === S.PLAYING) {
+      OceanBase.UI.hideOverlay();
+      OceanBase.UI.showHUD();
+    } else if (newState === S.PAUSED) {
+      OceanBase.UI.showHUD();
+      OceanBase.UI.showOverlay("Paused • Press P or Esc to Resume", true);
+    } else if (newState === S.WON) {
+      OceanBase.UI.showHUD();
+      OceanBase.UI.showOverlay(`Mission Complete! Final Score: ${this.score}`, true);
+    } else if (newState === S.LOST) {
+      OceanBase.UI.showHUD();
+      OceanBase.UI.showOverlay("Hull Breached • Press Restart", true);
+    }
+  },
+
+  startGame() {
+    this.score = 0;
+    this.elapsedTime = 0;
+    this.loadLevel(0);
+    this.setState(OceanBase.STATES.PLAYING);
+  },
+
   loadLevel(index) {
-    this.currentLevelIndex = index;
-    const levelConfig = OceanBase.Levels.getByIndex(index);
+    const total = OceanBase.Levels.getTotal();
+    this.currentLevelIndex = Math.max(0, Math.min(index, total - 1));
+    const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
 
     OceanBase.Player.reset(levelConfig.spawnPlayer);
     OceanBase.Resources.reset(levelConfig);
     OceanBase.Enemies.reset(levelConfig);
 
     this.syncHUD();
+  },
+
+  nextLevel() {
+    if (this.currentLevelIndex + 1 < OceanBase.Levels.getTotal()) {
+      this.loadLevel(this.currentLevelIndex + 1);
+      this.setState(OceanBase.STATES.PLAYING);
+    } else {
+      this.setState(OceanBase.STATES.WON);
+    }
   },
 
   syncHUD() {
@@ -85,43 +209,81 @@ OceanBase.Game = {
     const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
     this.lastTime = timestamp;
 
-    if (this.state === "playing") {
-      this.update(dt);
-    }
+    this.update(dt);
     this.render();
+
+    // Reset per-frame edge inputs
+    this.input.justPressed = {};
+    this.input.mouse.clicked = false;
 
     this.rafId = requestAnimationFrame((t) => this.loop(t));
   },
 
   update(dt) {
+    // Keep ambient bubbles gently moving in every state
+    this.updateBubbles(dt);
+
+    if (this.state !== OceanBase.STATES.PLAYING) {
+      return;
+    }
+
+    this.elapsedTime += dt;
+
     const bounds = { width: this.width, height: this.height };
     OceanBase.Player.update(dt, this.input, bounds);
     OceanBase.Resources.update(dt, OceanBase.Player);
     OceanBase.Enemies.update(dt, OceanBase.Player, bounds);
+
     this.syncHUD();
+  },
+
+  updateBubbles(dt) {
+    for (const b of this.bubbles) {
+      b.y -= b.speed * dt;
+      b.drift += dt * 1.4;
+      b.x += Math.sin(b.drift) * 10 * dt;
+      if (b.y + b.r < 0) {
+        b.y = this.height + b.r;
+        b.x = Math.random() * this.width;
+      }
+    }
   },
 
   render() {
     const ctx = this.ctx;
     const levelConfig = OceanBase.Levels.getByIndex(this.currentLevelIndex);
 
-    // Ocean gradient background
+    // 1. Ocean gradient background
     const grad = ctx.createLinearGradient(0, 0, 0, this.height);
     grad.addColorStop(0, levelConfig.backgroundTop);
     grad.addColorStop(1, levelConfig.backgroundBottom);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Render modules
+    // 2. Subtle ambient bubbles
+    ctx.save();
+    ctx.fillStyle = "rgba(186, 230, 253, 0.16)";
+    for (const b of this.bubbles) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Render game modules
     OceanBase.Resources.render(ctx);
     OceanBase.Enemies.render(ctx);
     OceanBase.Player.render(ctx);
 
-    // Level label watermark for setup verification
+    // 4. Engine status watermark (level + state)
     ctx.save();
-    ctx.fillStyle = "rgba(230, 246, 255, 0.35)";
-    ctx.font = "16px Segoe UI, sans-serif";
-    ctx.fillText(`Level ${levelConfig.id}: ${levelConfig.name}`, 20, this.height - 20);
+    ctx.fillStyle = "rgba(230, 246, 255, 0.45)";
+    ctx.font = "15px Segoe UI, sans-serif";
+    ctx.fillText(
+      `Level ${levelConfig.id}/${OceanBase.Levels.getTotal()}: ${levelConfig.name}  |  State: ${this.state}`,
+      20,
+      this.height - 20
+    );
     ctx.restore();
   }
 };
